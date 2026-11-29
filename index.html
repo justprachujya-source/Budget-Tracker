@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neolime">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070a12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FinPulse" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <title>FinPulse — Budget &amp; Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Orbs for Desktop & Mobile -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell" id="appShell">
+    <!-- Top Header Glow Overlay -->
+    <div class="header-aura" aria-hidden="true"></div>
+
+    <!-- Persistent Top Utility Bar -->
+    <header class="top-bar">
+      <button class="icon-circle-btn" id="openSettingsBtn" title="Settings &amp; Themes" aria-label="Settings and Themes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"></path>
+          <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+        </svg>
+      </button>
+
+      <div class="top-bar-center" id="topBarCenter">
+        <!-- Dynamically populated per tab (e.g. "Personal" pill on Budget tab) -->
+      </div>
+
+      <div class="top-bar-right" id="topBarRight">
+        <!-- Dynamically populated per tab (e.g. Edit on Budget, + on Accounts) -->
+      </div>
+    </header>
+
+    <!-- Scrollable View Container -->
+    <main class="main-scroll" id="mainScroll">
+      <!-- TAB 1: ACTIVITY -->
+      <section class="tab-view active" id="view-activity" data-tab="activity">
+        <div class="hero-metric">
+          <button class="period-trigger" id="activityMonthBtn" type="button">
+            <span id="activityPeriodLabel">This month</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="hero-amount" id="activityTotalAmount">₹0</div>
+          <div class="hero-submeta" id="activitySubmeta"></div>
+        </div>
+
+        <!-- 30-Day Pill Bar Chart -->
+        <div class="pill-chart-card">
+          <div class="pill-chart-tooltip" id="chartTooltip" hidden></div>
+          <div class="pill-chart-wrap" id="activityChartWrap">
+            <!-- Rendered dynamically via SVG/HTML -->
+          </div>
+        </div>
+
+        <!-- Filter Pills Row -->
+        <div class="filter-row" id="activityFilters">
+          <button class="filter-circle-btn" id="toggleSearchBtn" type="button" title="Search transactions" aria-label="Search transactions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+          </button>
+          <button class="filter-pill" id="filterTypeBtn" type="button">Expenses</button>
+          <button class="filter-pill" id="filterPeriodBtn" type="button">Monthly</button>
+          <button class="filter-pill" id="filterAccountBtn" type="button">All accounts</button>
+        </div>
+
+        <!-- Expandable Search Input -->
+        <div class="search-drawer" id="searchDrawer" hidden>
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Search title, category, or note..." autocomplete="off" />
+            <button class="clear-search-btn" id="clearSearchBtn" type="button" hidden>&times;</button>
+          </div>
+        </div>
+
+        <!-- Date-Grouped Transaction Feed -->
+        <div class="activity-feed" id="activityFeed"></div>
+      </section>
+
+      <!-- TAB 2: SUMMARY -->
+      <section class="tab-view" id="view-summary" data-tab="summary">
+        <div class="ring-hero-container">
+          <div class="donut-wrapper" id="summaryDonutWrapper">
+            <svg class="donut-svg" id="summaryDonutSvg" viewBox="0 0 260 260"></svg>
+            <div class="donut-center">
+              <button class="period-trigger" id="summaryMonthBtn" type="button">
+                <span id="summaryPeriodLabel">This month</span>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="donut-amount" id="summaryTotalAmount">₹0</div>
+              <div class="donut-caption" id="summaryCaption"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-row" id="summaryFilters">
+          <button class="filter-pill" id="summaryTypeBtn" type="button">Expenses</button>
+          <button class="filter-pill" id="summaryPeriodBtn" type="button">Monthly</button>
+          <button class="filter-pill" id="summaryAccountBtn" type="button">All accounts</button>
+          <button class="filter-pill" id="summarySortBtn" type="button">Amount</button>
+        </div>
+
+        <div class="glass-list-card" id="summaryCategoryList"></div>
+      </section>
+
+      <!-- TAB 3: BUDGET -->
+      <section class="tab-view" id="view-budget" data-tab="budget">
+        <div class="ring-hero-container">
+          <div class="donut-wrapper" id="budgetDonutWrapper">
+            <svg class="donut-svg" id="budgetDonutSvg" viewBox="0 0 260 260"></svg>
+            <div class="donut-center">
+              <button class="period-trigger" id="budgetMonthBtn" type="button">
+                <span id="budgetLeftLabel">Left this month</span>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="donut-amount" id="budgetLeftAmount">₹0</div>
+              <div class="donut-sublimit" id="budgetTotalCapLabel">of ₹30,000</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="budget-health-strip" id="budgetHealthStrip"></div>
+
+        <div class="glass-list-card" id="budgetCategoryList"></div>
+      </section>
+
+      <!-- TAB 4: ANALYTICS -->
+      <section class="tab-view" id="view-analytics" data-tab="analytics">
+        <div class="hero-metric compact">
+          <div class="hero-kicker">Financial Insights</div>
+          <div class="hero-amount small" id="analyticsNetFlow">₹0</div>
+          <div class="hero-submeta" id="analyticsPeriodCaption">Net cash flow this month</div>
+        </div>
+
+        <div class="kpi-grid" id="analyticsKpiGrid"></div>
+
+        <div class="analytics-card">
+          <div class="card-header-row">
+            <div>
+              <h3>Income vs Expenses</h3>
+              <p class="muted-sub">6-month cashflow comparison</p>
+            </div>
+            <div class="legend-pills">
+              <span class="legend-dot income">Income</span>
+              <span class="legend-dot expense">Expense</span>
+            </div>
+          </div>
+          <div class="bar-compare-chart" id="analyticsCashflowChart"></div>
+        </div>
+
+        <div class="analytics-card">
+          <div class="card-header-row">
+            <div>
+              <h3>Top Spending Drivers</h3>
+              <p class="muted-sub">Share of monthly outflows</p>
+            </div>
+          </div>
+          <div class="top-drivers-list" id="analyticsTopDrivers"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ACCOUNTS -->
+      <section class="tab-view" id="view-accounts" data-tab="accounts">
+        <div class="hero-metric">
+          <div class="hero-kicker">Total balance</div>
+          <div class="hero-amount" id="accountsTotalBalance">₹0</div>
+          <div class="hero-submeta" id="accountsSummaryMeta">Across all wallets</div>
+        </div>
+
+        <div class="accounts-list" id="accountsList"></div>
+
+        <div class="accounts-actions-row">
+          <button class="secondary-pill-btn" id="quickTransferBtn" type="button">
+            <span>⇄</span> Transfer Between Accounts
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Expandable Quick-Add Action Button -->
+    <div class="fab-cluster" id="fabCluster">
+      <button class="fab-satellite sat-mic" id="fabSmartBtn" type="button" title="Smart Quick Text / Voice Entry" aria-label="Smart Quick Entry">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </button>
+      <button class="fab-satellite sat-preset" id="fabPresetBtn" type="button" title="Quick Presets &amp; Templates" aria-label="Quick Presets">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+      </button>
+      <button class="fab-satellite sat-doc" id="fabFormBtn" type="button" title="New Transaction" aria-label="New Transaction">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+      </button>
+      <button class="fab-main" id="fabMainBtn" type="button" title="Add Expense or Income" aria-label="Add Expense or Income" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bottom Floating Glass Navigation Dock -->
+    <nav class="bottom-dock" aria-label="Primary Navigation">
+      <button class="dock-item active" data-tab="activity" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2h12a2 2 0 0 1 2 2v18l-4-2-4 2-4-2-4 2V4a2 2 0 0 1 2-2z"></path>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="9" y1="12" x2="15" y2="12"></line>
+          <line x1="9" y1="16" x2="12" y2="16"></line>
+        </svg>
+        <span>Activity</span>
+      </button>
+      <button class="dock-item" data-tab="summary" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+          <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+        </svg>
+        <span>Summary</span>
+      </button>
+      <button class="dock-item" data-tab="budget" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+        </svg>
+        <span>Budget</span>
+      </button>
+      <button class="dock-item" data-tab="analytics" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="12" width="4" height="8" rx="1"></rect>
+          <rect x="10" y="6" width="4" height="14" rx="1"></rect>
+          <rect x="17" y="9" width="4" height="11" rx="1"></rect>
+        </svg>
+        <span>Analytics</span>
+      </button>
+      <button class="dock-item" data-tab="accounts" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"></path>
+          <path d="M5 21V10"></path>
+          <path d="M9 21V10"></path>
+          <path d="M15 21V10"></path>
+          <path d="M19 21V10"></path>
+          <polygon points="12 3 2 8 22 8"></polygon>
+        </svg>
+        <span>Accounts</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Backdrop & Dynamic Sheet Container -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="modalTitle">Modal</h2>
+        <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
